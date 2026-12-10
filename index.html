@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Responsive Warframe Daily, Weekly, and Rotating Task Checklist with automatic UTC reset tracking." />
+  <title>Warframe Checklist — Daily &amp; Weekly Tenno Tracker</title>
+
+  <!-- Optional clean sci-fi/UI fonts with graceful system fallbacks for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle background atmosphere -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--gold" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--cyan" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header: Branding, Live UTC Reset Countdowns & Global Controls -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4L30 18L44 24L30 30L24 44L18 30L4 24L18 18L24 4Z" stroke="currentColor" stroke-width="2" />
+              <path d="M24 12L27.5 20.5L36 24L27.5 27.5L24 36L20.5 27.5L12 24L20.5 20.5L24 12Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="24" cy="24" r="2.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="brand-eyebrow">TENNO OPERATIONS TERMINAL</p>
+            <h1>Warframe Task Checklist</h1>
+          </div>
+        </div>
+
+        <div class="utc-clock-pill" title="Current Coordinated Universal Time">
+          <span class="utc-dot" aria-hidden="true"></span>
+          <span>UTC Now:</span>
+          <time id="utc-clock" class="mono">--:--:-- UTC</time>
+        </div>
+      </div>
+
+      <!-- Live Reset Countdown Cards -->
+      <div class="timers-grid" aria-label="Reset countdown timers">
+        <div class="timer-card timer-card--daily">
+          <div class="timer-meta">
+            <span class="timer-label">Next Daily Reset</span>
+            <span class="timer-schedule">Daily at 00:00 UTC</span>
+          </div>
+          <div id="daily-countdown" class="timer-value mono" aria-live="off">--:--:--</div>
+        </div>
+
+        <div class="timer-card timer-card--weekly">
+          <div class="timer-meta">
+            <span class="timer-label">Next Weekly Reset</span>
+            <span class="timer-schedule">Monday at 00:00 UTC</span>
+          </div>
+          <div id="weekly-countdown" class="timer-value mono" aria-live="off">-d --:--:--</div>
+        </div>
+      </div>
+
+      <!-- Global Toolbar Controls -->
+      <div class="header-controls">
+        <label class="toggle-switch" for="toggle-show-hidden">
+          <input type="checkbox" id="toggle-show-hidden" />
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="toggle-label">
+            Show Hidden Tasks
+            <span id="hidden-count-badge" class="pill-count">0</span>
+          </span>
+        </label>
+
+        <div class="reset-actions">
+          <button type="button" id="btn-reset-daily" class="btn btn--ghost-gold">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3.5 3.5v3.8h3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Reset Daily
+          </button>
+          <button type="button" id="btn-reset-weekly" class="btn btn--ghost-cyan">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3.5 3.5v3.8h3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Reset Weekly
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Checklist Sections (Rendered & hydrated by app.js) -->
+    <main id="checklist-container" class="sections-stack">
+      <!-- Sections are injected dynamically from task definitions in app.js -->
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Progress and hidden task preferences are saved automatically in your browser's
+        <code>localStorage</code>. Daily &amp; Weekly tasks auto-reset based on UTC time.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Custom Confirmation Modal for Manual Resets -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Confirm Reset</h2>
+      </div>
+      <p id="modal-desc" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn btn--secondary">Cancel</button>
+        <button type="button" id="modal-confirm" class="btn btn--danger">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
